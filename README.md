@@ -34,7 +34,7 @@ npm start
 http://localhost:3000
 ```
 
-> ⚠️ Se não quiser usar a API de IA (por exemplo, sem chave), o servidor ainda vai iniciar, mas a rota `/perguntar` retornará um erro informando que a chave não está configurada.
+> ⚠️ Se não quiser usar a API de IA (por exemplo, sem chave), o servidor ainda vai iniciar, mas a versão local fornecerá respostas mais simples através da mesma rota `/perguntar`.
 
 ## Estrutura inicial
 
@@ -47,5 +47,5 @@ http://localhost:3000
 ## Próximos passos possíveis
 
 - Adicionar histórico de perguntas e respostas.
-- Integrar com API real ou serviço de IA para respostas mais ricas.
 - Melhorar o design e acessibilidade.
+- Refinar os prompts usados para gerar respostas mais profundas e personalizadas.

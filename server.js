@@ -5,6 +5,8 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import OpenAI from 'openai';
 
+import { getBiblicalAnswer } from './src/services/answerService.js';
+
 dotenv.config();
 
 const app = express();
@@ -18,7 +20,7 @@ const __dirname = path.dirname(__filename);
 app.use(express.static(__dirname));
 
 const openaiKey = process.env.OPENAI_API_KEY;
-const openai = new OpenAI({ apiKey: openaiKey });
+const openai = openaiKey ? new OpenAI({ apiKey: openaiKey }) : null;
 
 app.post('/perguntar', async (req, res) => {
   const question = String(req.body?.question ?? '').trim();
@@ -27,7 +29,8 @@ app.post('/perguntar', async (req, res) => {
   }
 
   if (!openaiKey) {
-    return res.status(500).json({ error: 'Chave de API não configurada (OPENAI_API_KEY).' });
+    const answer = await getBiblicalAnswer(question);
+    return res.json({ answer });
   }
 
   const prompt = `Você é um conselheiro católico. Responda com base na Bíblia Católica e nos ensinamentos dos santos. Use linguagem simples, evite palavras difíceis, seja acolhedor, humano e inspirador. Sempre que possível, traga ensinamentos práticos para a vida.\n\nPergunta: "${question}"\nResposta:`;
@@ -41,11 +44,16 @@ app.post('/perguntar', async (req, res) => {
 
     const output = response.output?.[0]?.content?.[0]?.text;
     const answer = typeof output === 'string' ? output.trim() : '';
+    const finalAnswer = answer || (await getBiblicalAnswer(question));
 
-    res.json({ answer: answer || 'Desculpe, não consegui gerar uma resposta no momento.' });
+    res.json({ answer: finalAnswer });
   } catch (error) {
     console.error('Erro ao chamar OpenAI:', error);
-    res.status(500).json({ error: 'Erro ao chamar API de IA. Verifique as configurações.' });
+    const fallback = await getBiblicalAnswer(question);
+    res.json({
+      answer: fallback,
+      error: 'Erro ao chamar API de IA. Usando resposta local.',
+    });
   }
 });
 
